@@ -2,6 +2,7 @@
 import json, time, urllib.request
 
 RPC = "https://forno.celo.org"
+BLOCKSCOUT_TX = "https://celo.blockscout.com/api/v2/transactions/"
 UA = {"User-Agent": "celo-community-fund-audit/1.0"}
 GOV = "0xd533ca259b330c7a88f74e000a3faea2d63b7972"
 TOKENS = {  # symbol -> address
@@ -28,6 +29,58 @@ def rpc(method, params, retries=8):
             pass
         time.sleep(min(2 ** attempt, 30))
     raise SystemExit(f"rpc failed: {method} {params}")
+
+
+def get_transaction(tx_hash):
+    """`to`, `input` and `blockNumber` of one transaction. Forno no longer serves some older
+    transactions (for example 0xcfb09730793b449851fcf91d54786579842ec3ffa2bb7d0fdf625757cf2673cb,
+    April 2024) and answers null, so fall back to Blockscout, which indexes the whole chain."""
+    try:
+        tx = rpc("eth_getTransactionByHash", [tx_hash], retries=2)
+        return {"to": tx.get("to"), "input": tx["input"], "blockNumber": tx["blockNumber"]}
+    except SystemExit:
+        pass
+    for attempt in range(6):
+        try:
+            req = urllib.request.Request(BLOCKSCOUT_TX + tx_hash, headers=UA)
+            tx = json.load(urllib.request.urlopen(req, timeout=90))
+            if tx.get("raw_input") is not None and tx.get("block_number") is not None:
+                return {"to": (tx.get("to") or {}).get("hash"), "input": tx["raw_input"],
+                        "blockNumber": hex(tx["block_number"])}
+        except Exception:
+            pass
+        time.sleep(min(2 ** attempt, 30))
+    raise SystemExit(f"transaction not found on forno or blockscout: {tx_hash}")
+
+
+def get_transaction_logs(tx_hash):
+    """The logs of one transaction from Blockscout, shaped like `eth_getLogs` results. Used when forno
+    serves neither the receipt nor the logs of the block (older blocks it has stopped serving)."""
+    logs, query = [], ""
+    for _ in range(50):
+        for attempt in range(6):
+            try:
+                req = urllib.request.Request(BLOCKSCOUT_TX + tx_hash + "/logs" + query, headers=UA)
+                page = json.load(urllib.request.urlopen(req, timeout=90))
+                break
+            except Exception:
+                time.sleep(min(2 ** attempt, 30))
+        else:
+            raise SystemExit(f"blockscout logs request failed: {tx_hash}")
+        for item in page.get("items", []):
+            logs.append({
+                "address": item["address"]["hash"],
+                "topics": [t for t in item["topics"] if t],
+                "data": item["data"],
+                "transactionHash": tx_hash,
+                "blockNumber": hex(item["block_number"]),
+                "logIndex": hex(item["index"]),
+            })
+        nxt = page.get("next_page_params")
+        if not nxt:
+            return sorted(logs, key=lambda lg: int(lg["logIndex"], 16))
+        query = "?" + "&".join(f"{k}={v}" for k, v in nxt.items())
+    raise SystemExit(f"blockscout logs pagination exceeded 50 pages: {tx_hash}")
 
 
 def word(address):
