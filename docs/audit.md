@@ -1,6 +1,6 @@
 # Community Fund governance audit
 
-Snapshot: Celo block 83740380 (2026-11-25). Every number was read on-chain or from
+Snapshot: Celo block 84447338 (2026-12-04). Every number was read on-chain or from
 [celo-org/governance](https://github.com/celo-org/governance) at that block. Amounts are exact to the wei:
 nothing is rounded. The scripts that produce this report and `src/data` live in [`scripts/audit`](../scripts/audit).
 
@@ -9,8 +9,8 @@ nothing is rounded. The scripts that produce this report and `src/data` live in 
 - **The fund** is the Governance contract (`0xD533Ca259b330c7A88f74E000a3FaEa2d63B7972`). It only pays out when a
   proposal executes: an `approve` or `increaseAllowance` that the recipient later draws down, or a direct `transfer`.
 - **Governance approver multisig** (`0x41822d8A191fcfB1cfcA5F7048818aCd8eE933d3`, read from `Governance.approver()`): it has to
-  approve a proposal before it can execute. 3 confirmations of 14 owners at block 83740380.
-- **Celo Operations Safe** (`0x7A1E98FC9a008107DbD1f430a05Ace8cf6f3FE19`, 2 of 5 owners at block 83740380): the only extra
+  approve a proposal before it can execute. 3 confirmations of 14 owners at block 84447338.
+- **Celo Operations Safe** (`0x7A1E98FC9a008107DbD1f430a05Ace8cf6f3FE19`, 2 of 5 owners at block 84447338): the only extra
   beneficiary registered in the FeeHandler (`0xcD437749E43A154C07F3553504c68fBfD56B8778`), under the name `cLabs`. It also
   receives the sequencer fee vault (`0x4200000000000000000000000000000000000011`) and sends the net revenue to the fund.
   It is not part of governance and its payments have no proposal; see finding 8.
@@ -34,14 +34,14 @@ nothing is rounded. The scripts that produce this report and `src/data` live in 
 
 | Token | Fund balance | Open allowances | Balance minus open allowances |
 |---|---:|---:|---:|
-| CELO | 78,433,481.458913602237745613 | 38,869,472.15175548892 | 39,564,009.307158113317745613 |
+| CELO | 78,423,724.19811341136054077 | 38,869,472.15175548892 | 39,554,252.04635792244054077 |
 | USDm | 1,670.502286982809573708 | 1,152,130.261 | -1,150,459.758713017190426292 |
 | EURm | 55.994895651259895506 | 0 | 55.994895651259895506 |
 
 - Executed proposals checked: 208
 - CGP spend transactions verified against execution receipts: 112 of 112
 - CELO grants executed after the site's previous data update (2023-08-25): 54
-- Pending CGPs with an on-chain proposal that can still execute: 1
+- Pending CGPs with an on-chain proposal that can still execute: 0
 
 ## Ledger
 
@@ -186,6 +186,7 @@ above the balance reverts, so this is not a loss, but those allowances are not f
 | [CGP-255](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0255.md) | governance-proposal-id is 312 | it executed as proposal 315 |
 | [CGP-256](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0256.md) | status PROPOSED | proposal 316 executed on-chain 2026-11-12 |
 | [CGP-256](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0256.md) | governance-proposal-id is 313 | it executed as proposal 316 |
+| [CGP-257](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0257.md) | status DRAFT | proposal 318 expired |
 | [CGP-63](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0063.md) | status DRAFT | proposal 78 expired |
 
 Proposals executed on-chain with no CGP: none. None of them moves fund assets.
@@ -224,15 +225,15 @@ the latter has no canonical ERC-20 `Transfer` log.
 
 | Reconciliation item | CELO |
 |---|---:|
-| Opening balance (block 52203753) | 8,228,644.058731320081170582 |
-| Inflows seen | 165,236,514.865682282156575056 |
-| Outflows seen | -95,031,677.465500000000000025 |
-| Observed net flows | 70,204,837.400182282156575031 |
-| Closing balance (block 83739754) | 78,433,481.458913602237745613 |
-| Balance change | 70,204,837.400182282156575031 |
+| Opening balance (block 52910619) | 7,609,559.126862538775275041 |
+| Inflows seen | 165,221,753.536750872585265754 |
+| Outflows seen | -94,407,588.465500000000000025 |
+| Observed net flows | 70,814,165.071250872585265729 |
+| Closing balance (block 84446620) | 78,423,724.19811341136054077 |
+| Balance change | 70,814,165.071250872585265729 |
 | Unexplained difference | 0 |
 
-Blockscout's index missed 2 `Transfer` log(s) in this window. Each one was located by
+Blockscout's index missed 1 `Transfer` log(s) in this window. Each one was located by
 bisecting the balance against the recorded flows and read from the node, so it is included above.
 
 The Celo Operations Safe (`0x7a1e98fc9a008107dbd1f430a05ace8cf6f3fe19`, 2 of 5) collects the network's fee revenue from the
@@ -242,18 +243,18 @@ Celo Core Co. reports each payment, with its period and deductions, in
 
 **Proposal deposits.** Submitting a proposal sends a deposit to the Governance contract, which is the fund. When the
 proposal leaves the queue the deposit becomes withdrawable by its proposer; if it expires in the queue it is forfeited
-and stays in the fund. Of the 317 proposals ever submitted, 316 left the queue,
-1 are in the queue and 0 expired in it.
+and stays in the fund. Of the 317 proposals ever submitted, 317 left the queue,
+0 are in the queue and 0 expired in it.
 
 | Proposal deposits, all time | CELO |
 |---|---:|
 | Deposited | 1,615,704 |
-| Withdrawn by proposers | 1,554,104 |
+| Withdrawn by proposers | 1,564,104 |
 | Withdrawable, not withdrawn yet | 51,600 |
-| In the queue | 10,000 |
+| In the queue | 0 |
 | Forfeited to the fund | 0 |
 
-The 61,600 CELO not withdrawn yet is in the fund's balance but belongs to the proposers,
+The 51,600 CELO not withdrawn yet is in the fund's balance but belongs to the proposers,
 so the site subtracts it from the available amount. The deposits still withdrawable, by proposal:
 
 | Proposal | Submitted | Deposit (CELO) | CGP | Outcome | Proposer | Submission tx |
@@ -295,7 +296,7 @@ Reserve and is shown as an inflow, not as a locked deduction from the fund.
 
 | CGP | Status | Proposal | On-chain stage | Fund requests |
 |---|---|---:|---|---|
-| [CGP-257](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0257.md) Revenue-Based CELO Burn - Allocate 25% of Net L2 Sequencer Revenue to Permanent Burn | DRAFT | 318 | Queued | none |
+| [CGP-257](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0257.md) Revenue-Based CELO Burn - Allocate 25% of Net L2 Sequencer Revenue to Permanent Burn | DRAFT | 318 | Expiration | none |
 | [CGP-190](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0190.md) Enable USDGLO as Gas Currency | DRAFT | - | not submitted | none |
 | [CGP-89](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0089.md) Enable G$ as Gas Currency | DRAFT | - | not submitted | none |
 | [CGP-63](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0063.md) Learn to Earn | DRAFT | 78 | Expiration | none |
