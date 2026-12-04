@@ -3,7 +3,7 @@
 Receipts are cached in receipts.json because they never change; a re-run only fetches new ones.
 """
 import json, os, re
-from common import APPROVAL, BY_ADDRESS, GOV, TOKENS, TRANSFER, allowance, balance_of, rpc
+from common import APPROVAL, BY_ADDRESS, GOV, TOKENS, TRANSFER, allowance, balance_of, get_transaction, get_transaction_logs, rpc
 
 chain = json.load(open("chain.json"))
 cgps = json.load(open("cgps.json"))
@@ -19,15 +19,23 @@ for l in chain["executed"]:
 def receipt_logs(tx):
     """Logs of one transaction. Forno answers null for some receipts it no longer serves (for example
     0xed1d9e45149cb89ad8703c4a2d851b7753b5cc685ca910576c41975c0496a84f) while the logs of their block
-    are still there, so fall back to those."""
+    are still there, so fall back to those. For older blocks it serves neither (for example
+    0xcfb09730793b449851fcf91d54786579842ec3ffa2bb7d0fdf625757cf2673cb), so the last fallback is Blockscout."""
     try:
-        return rpc("eth_getTransactionReceipt", [tx], retries=4)["logs"]
+        return rpc("eth_getTransactionReceipt", [tx], retries=2)["logs"]
     except SystemExit:
-        block = rpc("eth_getTransactionByHash", [tx])["blockHash"]
-        logs = [lg for lg in rpc("eth_getLogs", [{"blockHash": block}]) if lg["transactionHash"].lower() == tx.lower()]
-        if not logs:
-            raise SystemExit(f"no receipt and no logs for {tx}")
-        return logs
+        pass
+    try:
+        block = get_transaction(tx)["blockNumber"]
+        logs = [lg for lg in rpc("eth_getLogs", [{"fromBlock": block, "toBlock": block}], retries=2)
+                if lg["transactionHash"].lower() == tx.lower()]
+    except SystemExit:
+        logs = []
+    if not logs:
+        logs = get_transaction_logs(tx)
+    if not logs:
+        raise SystemExit(f"no receipt and no logs for {tx}")
+    return logs
 
 
 cache = json.load(open("receipts.json")) if os.path.exists("receipts.json") else {}
@@ -59,7 +67,7 @@ url_cache = json.load(open("proposal_cgp.json")) if os.path.exists("proposal_cgp
 for l in chain["queued"]:
     pid = str(int(l["topics"][1], 16))
     if pid not in url_cache:
-        tx = rpc("eth_getTransactionByHash", [l["transactionHash"]], retries=12)
+        tx = get_transaction(l["transactionHash"])
         m = re.search(rb"cgp-0*(\d+)", bytes.fromhex(tx["input"][2:]), re.I)
         url_cache[pid] = int(m.group(1)) if m else None
         json.dump(url_cache, open("proposal_cgp.json", "w"))

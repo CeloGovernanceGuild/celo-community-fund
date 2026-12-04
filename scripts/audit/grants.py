@@ -3,8 +3,21 @@
 For approvals the effective amount is the allowance after the execution minus the allowance one
 block before it, because `approve` replaces an allowance instead of adding to it.
 """
-import datetime, json, re
+import datetime, json, os, re
 from common import allowance
+
+# Allowances one block before past executions never change, and forno no longer answers eth_call
+# for some older blocks. allowance_history.json keeps them ("TOKEN:spender:block" -> wei); it was
+# built from the published ledger (before = after - effective) and matches forno wherever forno
+# still answers. Anything not in it is read from the chain.
+HISTORY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "allowance_history.json")))
+
+
+def allowance_before(token, spender, block):
+    key = f"{token}:{spender.lower()}:{block}"
+    if key in HISTORY:
+        return int(HISTORY[key])
+    return allowance(token, spender, hex(block))
 
 v = json.load(open("verified.json"))
 cgps = json.load(open("cgps.json"))
@@ -32,7 +45,7 @@ for pid, events in sorted((int(k), e) for k, e in v["onchain"].items()):
              "token": e["token"], "kind": e["kind"], "to": to}
         fn, amount = declared.get((cgp, e["token"], to), (None, None))
         if e["kind"] == "approval":
-            before = allowance(e["token"], to, hex(ex["block"] - 1))
+            before = allowance_before(e["token"], to, ex["block"] - 1)
             after = int(e["amount"])
             g.update(function=fn or "approve", before=str(before), after=str(after), effective=str(after - before),
                      requested=str(amount if amount is not None else after - before))

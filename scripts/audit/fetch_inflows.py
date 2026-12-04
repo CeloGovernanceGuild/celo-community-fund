@@ -8,7 +8,7 @@ the block is located by bisection and its `Transfer` logs are read from the node
 """
 import json, sys, time, urllib.parse, urllib.request
 
-from common import GOV, TOKENS, TRANSFER, balance_of, rpc, word
+from common import GOV, TOKENS, TRANSFER, balance_of, get_transaction, rpc, word
 from inflows import blockscout_transfer, gap_blocks, net_until, reconcile, rpc_log_transfer, unique_sorted
 
 MAX_GAPS = 200
@@ -98,7 +98,7 @@ DEPOSIT_CALLS = {"0x65bbdaa0": "deposit", "0x3ccfd60b": "refund"}  # propose(...
 for flow in flows:
     if flow["index"] >= 0:
         continue
-    tx = rpc("eth_getTransactionByHash", [flow["tx"]])
+    tx = get_transaction(flow["tx"])
     if (tx.get("to") or "").lower() == GOV.lower():
         kind = DEPOSIT_CALLS.get(tx["input"][:10])
         if kind:
