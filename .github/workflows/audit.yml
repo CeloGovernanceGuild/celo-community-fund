@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     timeout-minutes: 60
     env:
       # Secrets cannot be read in step conditions, so their presence is passed as a flag.
