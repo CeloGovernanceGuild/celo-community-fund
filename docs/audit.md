@@ -1,6 +1,6 @@
 # Community Fund governance audit
 
-Snapshot: Celo block 84583364 (2026-12-05). Every number was read on-chain or from
+Snapshot: Celo block 84946069 (2026-12-09). Every number was read on-chain or from
 [celo-org/governance](https://github.com/celo-org/governance) at that block. Amounts are exact to the wei:
 nothing is rounded. The scripts that produce this report and `src/data` live in [`scripts/audit`](../scripts/audit).
 
@@ -9,8 +9,8 @@ nothing is rounded. The scripts that produce this report and `src/data` live in 
 - **The fund** is the Governance contract (`0xD533Ca259b330c7A88f74E000a3FaEa2d63B7972`). It only pays out when a
   proposal executes: an `approve` or `increaseAllowance` that the recipient later draws down, or a direct `transfer`.
 - **Governance approver multisig** (`0x41822d8A191fcfB1cfcA5F7048818aCd8eE933d3`, read from `Governance.approver()`): it has to
-  approve a proposal before it can execute. 3 confirmations of 14 owners at block 84583364.
-- **Celo Operations Safe** (`0x7A1E98FC9a008107DbD1f430a05Ace8cf6f3FE19`, 2 of 5 owners at block 84583364): the only extra
+  approve a proposal before it can execute. 3 confirmations of 14 owners at block 84946069.
+- **Celo Operations Safe** (`0x7A1E98FC9a008107DbD1f430a05Ace8cf6f3FE19`, 2 of 5 owners at block 84946069): the only extra
   beneficiary registered in the FeeHandler (`0xcD437749E43A154C07F3553504c68fBfD56B8778`), under the name `cLabs`. It also
   receives the sequencer fee vault (`0x4200000000000000000000000000000000000011`) and sends the net revenue to the fund.
   It is not part of governance and its payments have no proposal; see finding 8.
@@ -34,7 +34,7 @@ nothing is rounded. The scripts that produce this report and `src/data` live in 
 
 | Token | Fund balance | Open allowances | Balance minus open allowances |
 |---|---:|---:|---:|
-| CELO | 78,423,783.959780513118890267 | 38,869,472.15175548892 | 39,554,311.808025024198890267 |
+| CELO | 79,000,436.560731198214498369 | 38,869,472.15175548892 | 40,130,964.408975709294498369 |
 | USDm | 1,670.502286982809573708 | 1,152,130.261 | -1,150,459.758713017190426292 |
 | EURm | 55.994895651259895506 | 0 | 55.994895651259895506 |
 
@@ -222,15 +222,16 @@ the latter has no canonical ERC-20 `Transfer` log.
 | 2026-10-27 | Celo Operations Safe (L2 sequencer revenue) | 598,607 | `0x73ed01af8707e4619d1b82e906419ae4f567316f16d3569296e08a442ae210ea` | none |
 | 2026-11-06 | Celo Operations Safe (L2 sequencer revenue) | 625,553 | `0xd46e014b3f9da3e3c4ee1b698f6bbaf08a62e6f5212970091a5fee59dc20ab14` | none |
 | 2026-11-18 | Celo Operations Safe (L2 sequencer revenue) | 574,673 | `0x9e0522f18dce9aa08c295b4f5b88be02d859d3da474d6902f624553b9cc20701` | none |
+| 2026-12-07 | Celo Operations Safe (L2 sequencer revenue) | 576,533 | `0xae2f73025fb52340c84a380036d2a817069657a9390b68453658b4b3b008be18` | none |
 
 | Reconciliation item | CELO |
 |---|---:|
-| Opening balance (block 53046515) | 7,610,728.545734292523739725 |
-| Inflows seen | 165,220,643.879546220595150567 |
-| Outflows seen | -94,407,588.465500000000000025 |
-| Observed net flows | 70,813,055.414046220595150542 |
-| Closing balance (block 84582516) | 78,423,783.959780513118890267 |
-| Balance change | 70,813,055.414046220595150542 |
+| Opening balance (block 53409274) | 7,613,106.202519373038044412 |
+| Inflows seen | 165,774,918.823711825176453957 |
+| Outflows seen | -94,387,588.4655 |
+| Observed net flows | 71,387,330.358211825176453957 |
+| Closing balance (block 84945275) | 79,000,436.560731198214498369 |
+| Balance change | 71,387,330.358211825176453957 |
 | Unexplained difference | 0 |
 
 Blockscout's index missed 1 `Transfer` log(s) in this window. Each one was located by
