@@ -1,6 +1,6 @@
 # Community Fund governance audit
 
-Snapshot: Celo block 84583364 (2026-12-05). Every number was read on-chain or from
+Snapshot: Celo block 85539196 (2026-12-16). Every number was read on-chain or from
 [celo-org/governance](https://github.com/celo-org/governance) at that block. Amounts are exact to the wei:
 nothing is rounded. The scripts that produce this report and `src/data` live in [`scripts/audit`](../scripts/audit).
 
@@ -9,8 +9,8 @@ nothing is rounded. The scripts that produce this report and `src/data` live in 
 - **The fund** is the Governance contract (`0xD533Ca259b330c7A88f74E000a3FaEa2d63B7972`). It only pays out when a
   proposal executes: an `approve` or `increaseAllowance` that the recipient later draws down, or a direct `transfer`.
 - **Governance approver multisig** (`0x41822d8A191fcfB1cfcA5F7048818aCd8eE933d3`, read from `Governance.approver()`): it has to
-  approve a proposal before it can execute. 3 confirmations of 14 owners at block 84583364.
-- **Celo Operations Safe** (`0x7A1E98FC9a008107DbD1f430a05Ace8cf6f3FE19`, 2 of 5 owners at block 84583364): the only extra
+  approve a proposal before it can execute. 3 confirmations of 14 owners at block 85539196.
+- **Celo Operations Safe** (`0x7A1E98FC9a008107DbD1f430a05Ace8cf6f3FE19`, 2 of 5 owners at block 85539196): the only extra
   beneficiary registered in the FeeHandler (`0xcD437749E43A154C07F3553504c68fBfD56B8778`), under the name `cLabs`. It also
   receives the sequencer fee vault (`0x4200000000000000000000000000000000000011`) and sends the net revenue to the fund.
   It is not part of governance and its payments have no proposal; see finding 8.
@@ -34,14 +34,14 @@ nothing is rounded. The scripts that produce this report and `src/data` live in 
 
 | Token | Fund balance | Open allowances | Balance minus open allowances |
 |---|---:|---:|---:|
-| CELO | 78,423,783.959780513118890267 | 38,869,472.15175548892 | 39,554,311.808025024198890267 |
+| CELO | 79,000,645.906995891762444243 | 38,869,472.15175548892 | 40,131,173.755240402842444243 |
 | USDm | 1,670.502286982809573708 | 1,152,130.261 | -1,150,459.758713017190426292 |
 | EURm | 55.994895651259895506 | 0 | 55.994895651259895506 |
 
 - Executed proposals checked: 208
 - CGP spend transactions verified against execution receipts: 112 of 112
 - CELO grants executed after the site's previous data update (2023-08-25): 54
-- Pending CGPs with an on-chain proposal that can still execute: 0
+- Pending CGPs with an on-chain proposal that can still execute: 1
 
 ## Ledger
 
@@ -222,15 +222,16 @@ the latter has no canonical ERC-20 `Transfer` log.
 | 2026-10-27 | Celo Operations Safe (L2 sequencer revenue) | 598,607 | `0x73ed01af8707e4619d1b82e906419ae4f567316f16d3569296e08a442ae210ea` | none |
 | 2026-11-06 | Celo Operations Safe (L2 sequencer revenue) | 625,553 | `0xd46e014b3f9da3e3c4ee1b698f6bbaf08a62e6f5212970091a5fee59dc20ab14` | none |
 | 2026-11-18 | Celo Operations Safe (L2 sequencer revenue) | 574,673 | `0x9e0522f18dce9aa08c295b4f5b88be02d859d3da474d6902f624553b9cc20701` | none |
+| 2026-12-07 | Celo Operations Safe (L2 sequencer revenue) | 576,533 | `0xae2f73025fb52340c84a380036d2a817069657a9390b68453658b4b3b008be18` | none |
 
 | Reconciliation item | CELO |
 |---|---:|
-| Opening balance (block 53046515) | 7,610,728.545734292523739725 |
-| Inflows seen | 165,220,643.879546220595150567 |
-| Outflows seen | -94,407,588.465500000000000025 |
-| Observed net flows | 70,813,055.414046220595150542 |
-| Closing balance (block 84582516) | 78,423,783.959780513118890267 |
-| Balance change | 70,813,055.414046220595150542 |
+| Opening balance (block 54002353) | 5,334,965.81041293059248466 |
+| Inflows seen | 165,780,551.562082961169959583 |
+| Outflows seen | -92,114,871.4655 |
+| Observed net flows | 73,665,680.096582961169959583 |
+| Closing balance (block 85538354) | 79,000,645.906995891762444243 |
+| Balance change | 73,665,680.096582961169959583 |
 | Unexplained difference | 0 |
 
 Blockscout's index missed 1 `Transfer` log(s) in this window. Each one was located by
@@ -243,13 +244,13 @@ Celo Core Co. reports each payment, with its period and deductions, in
 
 **Proposal deposits.** Submitting a proposal sends a deposit to the Governance contract, which is the fund. When the
 proposal leaves the queue the deposit becomes withdrawable by its proposer; if it expires in the queue it is forfeited
-and stays in the fund. Of the 317 proposals ever submitted, 317 left the queue,
+and stays in the fund. Of the 318 proposals ever submitted, 318 left the queue,
 0 are in the queue and 0 expired in it.
 
 | Proposal deposits, all time | CELO |
 |---|---:|
-| Deposited | 1,615,704 |
-| Withdrawn by proposers | 1,564,104 |
+| Deposited | 1,625,704 |
+| Withdrawn by proposers | 1,574,104 |
 | Withdrawable, not withdrawn yet | 51,600 |
 | In the queue | 0 |
 | Forfeited to the fund | 0 |
@@ -261,7 +262,7 @@ so the site subtracts it from the available amount. The deposits still withdrawa
 |---|---|---:|---|---|---|---|
 | 316 | 2026-11-03 | 10,000 | [CGP-256](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0256.md) Fix USAT and XAUT0 Fee Distribution in FeeHandler | executed | `0x9f9671112b64005edf17d85384a6b16a494d44c4` | `0xe55b9c87ce543ffa4bebfc73b7e28c29b0cc4e5ec52321589587abd51f68de43` |
 | 317 | 2026-11-03 | 10,000 | [CGP-254](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0254.md) Governance Approver Rotation Correction: Re-add Eran Tromer, Remove Kobi Gurkan | executed | `0x9f9671112b64005edf17d85384a6b16a494d44c4` | `0x749509ebc3ac89a10ae069092c08139d4c940824e77f7a9402872cb1d90aaffc` |
-| 314 | 2026-10-20 | 10,000 | [CGP-254](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0254.md) Governance Approver Rotation Correction: Re-add Eran Tromer, Remove Kobi Gurkan | expired | `0x8ef439ee8f6905bfd2343668039d39eb2b77706e` | `0x3fba41a47310c1dfb26f5e5f45e3f63cb1ed9643daa68c434abb3ef5fb871acf` |
+| 319 | 2026-12-14 | 10,000 | [CGP-258](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0258.md) A Dynamic Minimum Base Fee Floor Anchored to a USD Target (Temperature Check) | not executed | `0x8ef439ee8f6905bfd2343668039d39eb2b77706e` | `0xf2d807032d8087f655bc5cd77b25d1712610f3ccbc20b4adc78d17e8f55884ca` |
 | 290 | 2026-05-12 | 10,000 | [CGP-238](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0238.md) Contracts Release 16 | executed | `0xc11f5ac70b86517dcc10f20d8b0d5e77ebb956ce` | `0xf033db3a1a595c2472c1719d1596320c019e0279d9d31c630288b9f4361f1461` |
 | 305 | 2026-07-31 | 10,000 | [CGP-249](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0249.md) Prezenti Grants Season 3: Redeployment of Held Funds | executed | `0xc685ccecfea58d10d0ca1a058bb0b37032a7a310` | `0xf60527df6155995be82b708a5ac65621cd3a7014afe132fd4e023538de0d8f7d` |
 | 135 | 2023-09-15 | 100 | [CGP-99](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0099.md) Celo Core Contracts Release 10 | executed | `0xf3eb910da09b8af348e0e5b6636da442cfa79239` | `0x1a52162ef0f0b6cb474cfb9715156960c147a2a77b7c1290aa4c0890d787404a` |
@@ -286,7 +287,7 @@ Reserve and is shown as an inflow, not as a locked deduction from the fund.
 
 ### 9. Cross-check with Mondo
 
-[Mondo](https://mondo.celo.org/governance), the Celo governance app, lists 295 proposals, 200 of them executed.
+[Mondo](https://mondo.celo.org/governance), the Celo governance app, lists 296 proposals, 200 of them executed.
 - Executed on-chain and executed in Mondo: 200
 - Executed in Mondo but not on-chain: none
 - Executed on-chain but not listed as executed in Mondo: 68, 83, 86, 88, 89, 96, 111, 115 (not in Mondo's list at all)
@@ -296,6 +297,7 @@ Reserve and is shown as an inflow, not as a locked deduction from the fund.
 
 | CGP | Status | Proposal | On-chain stage | Fund requests |
 |---|---|---:|---|---|
+| [CGP-258](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0258.md) A Dynamic Minimum Base Fee Floor Anchored to a USD Target (Temperature Check) | PROPOSED | 319 | Referendum | none |
 | [CGP-257](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0257.md) Revenue-Based CELO Burn - Allocate 25% of Net L2 Sequencer Revenue to Permanent Burn | DRAFT | 318 | Expiration | none |
 | [CGP-190](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0190.md) Enable USDGLO as Gas Currency | DRAFT | - | not submitted | none |
 | [CGP-89](https://github.com/celo-org/governance/blob/main/CGPs/cgp-0089.md) Enable G$ as Gas Currency | DRAFT | - | not submitted | none |
