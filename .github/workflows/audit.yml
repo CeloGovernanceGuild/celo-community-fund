@@ -3,6 +3,8 @@ name: Governance audit
 # Re-runs the on-chain audit every day and opens a pull request into dev when
 # the ledger, pending proposals or report changed. dev is protected, so the
 # update only lands after the required checks pass and celogovernance merges it.
+# Each run regenerates the same files from dev, so a new pull request replaces
+# the ones of earlier days: they are closed and only the newest stays open.
 
 on:
   schedule:
@@ -68,6 +70,7 @@ jobs:
           fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
       # A pull request opened with GITHUB_TOKEN does not start pull_request workflows, and runs
       # started by hand are not linked to the pull request, so the dev ruleset never sees them.
@@ -97,3 +100,18 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=success -f context=branch-flow \
             -f description="data/audit-* -> dev" -f target_url="$RUN_URL"
           [ "$state" = "success" ]
+
+      # Runs only when the steps above passed, so a failing audit never closes the last good one.
+      - name: Close the audit pull requests of earlier days
+        if: steps.pr.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          gh pr list --base dev --state open --limit 100 \
+            --json number,headRefName,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | select(.headRefName | startswith("data/audit-")) | select(.headRefName != env.BRANCH) | "\(.number) \(.headRefName)"' |
+          while read -r number ref; do
+            gh pr close "$number" --comment "Superseded by the audit in \`$BRANCH\`, which regenerates the same files from dev."
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$ref" || true
+          done

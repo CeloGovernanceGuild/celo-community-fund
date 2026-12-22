@@ -45,6 +45,7 @@ Types: feat, fix, docs, style, refactor, perf, test, chore, ci, build.
 `scripts/audit/run.sh` from celo-org/governance and on-chain data. Do not edit them by hand:
 
 - The `Governance audit` workflow runs every day and opens a pull request into `dev` when they change.
+  A new audit pull request closes the ones of earlier days, so at most one is open.
 - To run it locally: `git clone https://github.com/celo-org/governance ../governance && scripts/audit/run.sh ../governance`.
 - A new spender needs a display name in `NAMES` in `scripts/audit/gen_data.py`; the script stops until it has one.
 
